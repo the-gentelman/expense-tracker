@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Expense Tracker — учёт расходов</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&display=swap');
+:root{--green:#0b3d2e;--cream:#eef3ea;--lime:#d4ff3a;--card:#f8fbf5;--soft:rgba(11,61,46,.07);--line:rgba(11,61,46,.12);--muted:rgba(11,61,46,.6)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Manrope,system-ui,sans-serif;background:var(--cream);color:var(--green);min-height:100vh}
+header{background:var(--green);color:var(--cream);padding:30px 20px 86px}
+header .wrap{max-width:940px;margin:0 auto}
+header h1{font-size:28px;font-weight:800}
+header h1 em{font-style:normal;color:var(--lime)}
+header p{opacity:.7;font-size:14px;margin-top:4px}
+main{max-width:940px;margin:-62px auto 40px;padding:0 20px;display:grid;gap:16px}
+.cards{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:14px}
+.card{background:var(--card);border-radius:22px;padding:20px;border:1px solid var(--line)}
+.cards .card:first-child{background:var(--lime);border-color:var(--lime)}
+.card small{color:var(--muted);font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:1px}
+.card b{display:block;font-size:26px;margin-top:8px;font-weight:800}
+.cards .card:first-child b{font-size:32px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+h2{font-size:17px;margin-bottom:14px;font-weight:800}
+form{display:grid;gap:10px}
+.type{display:flex;background:var(--soft);border-radius:14px;padding:4px}
+.type label{flex:1;text-align:center;padding:9px;border-radius:11px;cursor:pointer;font-size:14px;font-weight:600;color:var(--muted)}
+.type input{display:none}
+.type label:has(input:checked){background:var(--green);color:var(--cream)}
+input,select{width:100%;border:1px solid var(--line);border-radius:12px;padding:12px;font-size:15px;background:#fff;color:var(--green);font-family:inherit}
+input:focus,select:focus{outline:2px solid var(--green);outline-offset:-1px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+button{background:var(--green);color:var(--lime);border:none;border-radius:12px;padding:13px;font-size:15px;font-weight:800;cursor:pointer;font-family:inherit}
+button:hover{opacity:.9}
+.bars{display:grid;gap:12px}
+.bar{font-size:13px;font-weight:600}
+.bar .top{display:flex;justify-content:space-between;margin-bottom:5px}
+.bar .line{height:10px;background:var(--soft);border-radius:10px;overflow:hidden}
+.bar .fill{height:100%;border-radius:10px;background:var(--green)}
+.bar:first-child .fill{background:var(--lime);box-shadow:inset 0 0 0 2px var(--green)}
+.empty{color:var(--muted);font-size:14px;text-align:center;padding:16px}
+.list-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+.list-head select{width:auto}
+ul{list-style:none}
+li{display:flex;align-items:center;gap:12px;padding:12px 4px;border-bottom:1px solid var(--line)}
+li:last-child{border:none}
+.ico{filter:grayscale(1);width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-size:18px;flex-shrink:0;background:var(--soft)}
+.info{flex:1;min-width:0}
+.info b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.info span{font-size:12px;color:var(--muted)}
+.amt{font-weight:800;white-space:nowrap}
+.amt.inc{background:var(--lime);padding:4px 10px;border-radius:999px}
+.amt.exp{color:var(--muted)}
+.del{background:none;color:var(--muted);padding:4px 8px;font-size:18px}
+.del:hover{color:var(--green)}
+@media(max-width:720px){.cards,.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><h1>Expense<em>.</em>Tracker</h1><p>Записывайте доходы и расходы и смотрите, куда уходят деньги</p></div></header>
+<main>
+  <div class="cards">
+    <div class="card"><small>Баланс</small><b id="balance">0 сум</b></div>
+    <div class="card"><small>Доходы</small><b class="inc" id="income">0 сум</b></div>
+    <div class="card"><small>Расходы</small><b class="exp" id="expense">0 сум</b></div>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <h2>Новая запись</h2>
+      <form id="form">
+        <div class="type">
+          <label><input type="radio" name="type" value="expense" checked>Расход</label>
+          <label><input type="radio" name="type" value="income">Доход</label>
+        </div>
+        <input id="title" placeholder="Описание, например «Обед»" required maxlength="60">
+        <div class="two">
+          <input id="amount" type="number" min="1" step="any" placeholder="Сумма" required>
+          <input id="date" type="date" required>
+        </div>
+        <select id="category"></select>
+        <button type="submit">Добавить</button>
+      </form>
+    </div>
+    <div class="card">
+      <h2>Расходы по категориям</h2>
+      <div class="bars" id="bars"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="list-head">
+      <h2 style="margin:0">История</h2>
+      <select id="filter"><option value="all">Все записи</option><option value="income">Только доходы</option><option value="expense">Только расходы</option></select>
+    </div>
+    <ul id="list"></ul>
+  </div>
+</main>
+
+<script>
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const CATS={
+  expense:[['food','🍔','Еда','#f97316'],['transport','🚕','Транспорт','#0ea5e9'],['home','🏠','Дом и связь','#8b5cf6'],['fun','🎮','Развлечения','#ec4899'],['health','💊','Здоровье','#14b8a6'],['shop','🛍','Покупки','#eab308'],['other','📦','Другое','#64748b']],
+  income:[['salary','💼','Зарплата','#16a34a'],['gift','🎁','Подарок','#22c55e'],['side','🧑‍💻','Подработка','#10b981'],['other-in','💵','Другое','#65a30d']]
+};
+const catInfo=id=>[...CATS.expense,...CATS.income].find(c=>c[0]===id)||['other','📦','Другое','#64748b'];
+const today=new Date().toISOString().slice(0,10);
+let items=store.get('et-items',null);
+if(!items){
+  const d=n=>{const x=new Date();x.setDate(x.getDate()-n);return x.toISOString().slice(0,10)};
+  items=[
+    {id:1,type:'income',title:'Зарплата',amount:6000000,cat:'salary',date:d(6)},
+    {id:2,type:'expense',title:'Продукты',amount:420000,cat:'food',date:d(5)},
+    {id:3,type:'expense',title:'Такси',amount:35000,cat:'transport',date:d(3)},
+    {id:4,type:'expense',title:'Интернет',amount:150000,cat:'home',date:d(2)},
+    {id:5,type:'expense',title:'Кино',amount:90000,cat:'fun',date:d(1)}
+  ];
+}
+const $=id=>document.getElementById(id);
+const money=n=>new Intl.NumberFormat('ru-RU').format(Math.round(n))+' сум';
+$('date').value=today;
+
+function fillCats(){
+  const t=document.querySelector('input[name=type]:checked').value;
+  $('category').innerHTML=CATS[t].map(c=>`<option value="${c[0]}">${c[1]} ${c[2]}</option>`).join('');
+}
+document.querySelectorAll('input[name=type]').forEach(r=>r.onchange=fillCats);
+
+function esc(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function render(){
+  store.set('et-items',items);
+  const inc=items.filter(i=>i.type==='income').reduce((s,i)=>s+i.amount,0);
+  const exp=items.filter(i=>i.type==='expense').reduce((s,i)=>s+i.amount,0);
+  $('balance').textContent=money(inc-exp);
+  
+  $('income').textContent=money(inc);
+  $('expense').textContent=money(exp);
+
+  const by={};
+  items.filter(i=>i.type==='expense').forEach(i=>by[i.cat]=(by[i.cat]||0)+i.amount);
+  const rows=Object.entries(by).sort((a,b)=>b[1]-a[1]);
+  $('bars').innerHTML=rows.length?rows.map(([c,v])=>{const ci=catInfo(c);const p=exp?v/exp*100:0;
+    return `<div class="bar"><div class="top"><span>${ci[2]}</span><span>${money(v)} · ${p.toFixed(0)}%</span></div><div class="line"><div class="fill" style="width:${p}%"></div></div></div>`}).join('')
+    :'<div class="empty">Пока нет расходов</div>';
+
+  const f=$('filter').value;
+  const list=items.filter(i=>f==='all'||i.type===f).sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id);
+  $('list').innerHTML=list.length?list.map(i=>{const ci=catInfo(i.cat);
+    return `<li><div class="ico">${ci[1]}</div>
+      <div class="info"><b>${esc(i.title)}</b><span>${ci[2]} · ${new Date(i.date).toLocaleDateString('ru-RU')}</span></div>
+      <div class="amt ${i.type==='income'?'inc':'exp'}">${i.type==='income'?'+':'−'}${money(i.amount)}</div>
+      <button class="del" data-id="${i.id}" title="Удалить">×</button></li>`}).join('')
+    :'<div class="empty">Записей нет</div>';
+}
+$('list').onclick=e=>{const b=e.target.closest('.del');if(!b)return;items=items.filter(i=>i.id!=b.dataset.id);render()};
+$('filter').onchange=render;
+$('form').onsubmit=e=>{
+  e.preventDefault();
+  const amount=parseFloat($('amount').value);
+  if(!(amount>0)) return;
+  items.push({id:Date.now(),type:document.querySelector('input[name=type]:checked').value,title:$('title').value.trim()||'Без названия',amount,cat:$('category').value,date:$('date').value||today});
+  $('title').value='';$('amount').value='';$('title').focus();
+  render();
+};
+fillCats();render();
+</script>
+</body>
+</html>
